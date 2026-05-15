@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Mastery Platform</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.30.0/dist/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09111f;--s1:#0d1829;--s2:#111f33;--s3:#162540;
+  --cyan:#00c8f0;--cyan2:#0ea5e9;--orange:#f97316;--green:#22c55e;
+  --red:#ef4444;--yellow:#eab308;--purple:#a78bfa;
+  --t1:#e2e8f0;--t2:#94a3b8;--t3:#4a5a72;
+  --bd:rgba(0,200,240,0.12);--bd2:rgba(0,200,240,0.25);
+  --mono:'JetBrains Mono',monospace;--head:'Syne',sans-serif;
+  --r:8px;--r2:12px;
+}
+html,body{height:100%;background:var(--bg);color:var(--t1);font-family:var(--head);overflow:hidden}
+#app{display:grid;grid-template-columns:252px 1fr;grid-template-rows:52px 1fr;height:100vh}
+#topbar{grid-column:1/-1;background:var(--s1);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px;padding:0 16px}
+#sidebar{background:var(--s1);border-right:1px solid var(--bd);overflow-y:auto;display:flex;flex-direction:column;gap:0}
+#main{overflow-y:auto;background:var(--bg);display:flex;flex-direction:column}
+
+.logo{font-size:17px;font-weight:800;color:var(--cyan);letter-spacing:-0.3px;font-family:var(--head)}
+.logo span{color:var(--orange)}
+.xp-bar{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--t2)}
+.xp-track{width:120px;height:6px;background:var(--s3);border-radius:3px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:3px;transition:width 0.5s}
+.streak{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--orange);font-weight:600}
+
+.sidebar-section{padding:10px 12px 4px;font-size:10px;font-weight:700;color:var(--t3);letter-spacing:1px;text-transform:uppercase}
+.sidebar-item{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;font-size:13px;color:var(--t2);border-left:2px solid transparent;transition:all 0.15s;position:relative}
+.sidebar-item:hover{background:var(--s2);color:var(--t1)}
+.sidebar-item.active{background:var(--s2);color:var(--cyan);border-left-color:var(--cyan)}
+.sidebar-item.done .si-dot{background:var(--green)}
+.si-dot{width:7px;height:7px;border-radius:50%;background:var(--s3);flex-shrink:0}
+.sidebar-item.active .si-dot{background:var(--cyan)}
+.si-lock{margin-left:auto;font-size:11px;color:var(--t3)}
+.sidebar-progress{padding:12px;margin-top:auto;border-top:1px solid var(--bd)}
+.sp-label{font-size:11px;color:var(--t3);margin-bottom:6px}
+.sp-bar{height:5px;background:var(--s3);border-radius:3px;overflow:hidden}
+.sp-fill{height:100%;background:var(--green);border-radius:3px;transition:width 0.4s}
+
+.panel{padding:28px 32px;max-width:860px;width:100%}
+.lesson-tag{display:inline-flex;align-items:center;gap:5px;background:rgba(0,200,240,0.1);color:var(--cyan);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:0.5px;margin-bottom:10px}
+.lesson-title{font-size:26px;font-weight:800;color:var(--t1);line-height:1.2;margin-bottom:8px}
+.lesson-sub{font-size:14px;color:var(--t2);line-height:1.6}
+
+.concept-box{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r2);padding:20px;margin:20px 0}
+.concept-box h3{font-size:13px;font-weight:700;color:var(--cyan);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.concept-box p{font-size:13px;color:var(--t2);line-height:1.7;margin-bottom:10px}
+.concept-box p:last-child{margin-bottom:0}
+
+.syntax-block{background:#060d1a;border:1px solid var(--bd);border-radius:var(--r);padding:16px;margin:14px 0;font-family:var(--mono);font-size:13px;line-height:1.7;overflow-x:auto}
+.kw{color:#60a5fa}.fn{color:#c084fc}.str{color:#86efac}.num{color:#fbbf24}.cmt{color:var(--t3);font-style:italic}.tbl{color:#fb923c}
+
+.example-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.eg-card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:14px}
+.eg-card h4{font-size:11px;font-weight:700;color:var(--t3);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px}
+.eg-card pre{font-family:var(--mono);font-size:12px;color:var(--t2);line-height:1.6}
+
+.info-callout{display:flex;gap:10px;background:rgba(167,139,250,0.08);border:1px solid rgba(167,139,250,0.2);border-radius:var(--r);padding:14px;margin:16px 0}
+.info-callout .ic-icon{color:var(--purple);font-size:18px;flex-shrink:0;margin-top:1px}
+.info-callout p{font-size:13px;color:var(--t2);line-height:1.6}
+
+.warn-callout{display:flex;gap:10px;background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.2);border-radius:var(--r);padding:14px;margin:16px 0}
+.warn-callout .wc-icon{color:var(--yellow);font-size:18px;flex-shrink:0}
+.warn-callout p{font-size:13px;color:var(--t2);line-height:1.6}
+
+.result-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;margin:12px 0}
+.result-table th{background:var(--s3);color:var(--cyan);padding:6px 12px;text-align:left;font-weight:600;border:1px solid var(--bd)}
+.result-table td{padding:6px 12px;border:1px solid var(--bd);color:var(--t2)}
+.result-table tr:hover td{background:var(--s2)}
+
+.exercise-area{display:grid;grid-template-rows:auto 1fr auto;gap:0;height:calc(100vh - 52px)}
+.ex-top{padding:16px 20px;background:var(--s1);border-bottom:1px solid var(--bd)}
+.ex-title{font-size:15px;font-weight:700;color:var(--t1);margin-bottom:4px}
+.ex-desc{font-size:13px;color:var(--t2);line-height:1.5}
+.ex-schema{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.schema-pill{background:var(--s3);border:1px solid var(--bd);border-radius:20px;padding:3px 10px;font-family:var(--mono);font-size:11px;color:var(--t2)}
+.schema-pill strong{color:var(--orange)}
+
+.editor-area{display:grid;grid-template-columns:1fr 1fr;min-height:0}
+.editor-pane{display:flex;flex-direction:column;border-right:1px solid var(--bd)}
+.editor-header{padding:8px 14px;background:var(--s2);border-bottom:1px solid var(--bd);font-size:11px;font-weight:700;color:var(--t3);letter-spacing:0.5px;display:flex;align-items:center;gap:6px}
+.editor-header span{margin-left:auto;font-size:10px;color:var(--t3)}
+#sql-editor{width:100%;height:100%;background:#060d1a;color:var(--t1);font-family:var(--mono);font-size:13px;padding:16px;border:none;outline:none;resize:none;line-height:1.7;tab-size:2}
+.results-pane{display:flex;flex-direction:column;background:var(--bg)}
+.results-header{padding:8px 14px;background:var(--s2);border-bottom:1px solid var(--bd);font-size:11px;font-weight:700;color:var(--t3);letter-spacing:0.5px;display:flex;align-items:center;gap:8px}
+#results-area{flex:1;overflow:auto;padding:14px}
+
+.ex-bottom{padding:10px 16px;background:var(--s1);border-top:1px solid var(--bd);display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r);font-family:var(--head);font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all 0.15s}
+.btn-run{background:var(--cyan);color:#09111f}
+.btn-run:hover{background:#00e0ff}
+.btn-check{background:var(--green);color:#09111f}
+.btn-check:hover{background:#16a34a;color:#fff}
+.btn-hint{background:transparent;border:1px solid var(--bd2);color:var(--t2)}
+.btn-hint:hover{background:var(--s2);color:var(--t1)}
+.btn-ai{background:rgba(167,139,250,0.15);border:1px solid rgba(167,139,250,0.3);color:var(--purple)}
+.btn-ai:hover{background:rgba(167,139,250,0.25)}
+.btn-next{background:var(--orange);color:#09111f;margin-left:auto}
+.btn-next:hover{background:#fb923c}
+.btn-next:disabled{opacity:0.3;cursor:not-allowed}
+
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700}
+.status-correct{background:rgba(34,197,94,0.15);color:var(--green);border:1px solid rgba(34,197,94,0.3)}
+.status-wrong{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.3)}
+.status-running{background:rgba(0,200,240,0.12);color:var(--cyan);border:1px solid var(--bd2)}
+
+.ai-panel{display:flex;flex-direction:column;height:calc(100vh - 52px);background:var(--bg)}
+.ai-header{padding:16px 20px;background:var(--s1);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px}
+.ai-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:16px}
+.ai-name{font-size:14px;font-weight:700;color:var(--t1)}
+.ai-status{font-size:11px;color:var(--green);display:flex;align-items:center;gap:4px}
+.ai-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block}
+.ai-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.msg{max-width:80%;display:flex;flex-direction:column;gap:4px}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.msg.ai{align-self:flex-start}
+.msg-bubble{padding:10px 14px;border-radius:var(--r2);font-size:13px;line-height:1.6}
+.msg.user .msg-bubble{background:var(--cyan);color:#09111f;border-radius:var(--r2) var(--r2) 4px var(--r2)}
+.msg.ai .msg-bubble{background:var(--s2);color:var(--t1);border-radius:var(--r2) var(--r2) var(--r2) 4px;border:1px solid var(--bd)}
+.msg-bubble code{font-family:var(--mono);background:rgba(0,0,0,0.3);padding:2px 5px;border-radius:4px;font-size:12px}
+.msg-time{font-size:10px;color:var(--t3)}
+.ai-input-area{padding:14px 16px;border-top:1px solid var(--bd);background:var(--s1);display:flex;gap:10px;align-items:flex-end}
+#ai-input{flex:1;background:var(--s2);border:1px solid var(--bd);color:var(--t1);font-family:var(--head);font-size:13px;padding:10px 14px;border-radius:var(--r);resize:none;outline:none;max-height:100px;min-height:40px;line-height:1.5}
+#ai-input:focus{border-color:var(--bd2)}
+.btn-send{background:var(--purple);color:#fff;width:38px;height:38px;padding:0;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;cursor:pointer;border:none}
+.btn-send:hover{background:#9333ea}
+.typing-dots{display:flex;gap:4px;padding:10px 14px}
+.typing-dots span{width:7px;height:7px;border-radius:50%;background:var(--t3);animation:bounce 1.2s infinite}
+.typing-dots span:nth-child(2){animation-delay:0.2s}
+.typing-dots span:nth-child(3){animation-delay:0.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+.home-panel{padding:32px}
+.home-hero{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r2);padding:28px;margin-bottom:24px;position:relative;overflow:hidden}
+.home-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(0,200,240,0.08),transparent 70%)}
+.home-hero h1{font-size:24px;font-weight:800;color:var(--t1);margin-bottom:6px}
+.home-hero p{font-size:14px;color:var(--t2);margin-bottom:16px;line-height:1.6}
+.stats-row{display:flex;gap:16px;flex-wrap:wrap}
+.stat-card{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:12px 16px;min-width:110px}
+.stat-num{font-size:22px;font-weight:800;color:var(--cyan)}
+.stat-label{font-size:11px;color:var(--t3);margin-top:2px}
+
+.section-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:8px}
+.sec-card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r2);padding:16px;cursor:pointer;transition:all 0.2s;position:relative}
+.sec-card:hover{border-color:var(--bd2);background:var(--s2);transform:translateY(-2px)}
+.sec-icon{font-size:24px;margin-bottom:8px}
+.sec-name{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:4px}
+.sec-count{font-size:11px;color:var(--t3)}
+.sec-prog{height:3px;background:var(--s3);border-radius:2px;margin-top:10px;overflow:hidden}
+.sec-prog-fill{height:100%;border-radius:2px;transition:width 0.4s}
+
+.difficulty-badge{position:absolute;top:10px;right:10px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}
+.diff-beginner{background:rgba(34,197,94,0.15);color:var(--green)}
+.diff-intermediate{background:rgba(234,179,8,0.15);color:var(--yellow)}
+.diff-advanced{background:rgba(239,68,68,0.15);color:var(--red)}
+
+.quiz-q{font-size:16px;font-weight:700;color:var(--t1);margin-bottom:20px;line-height:1.5}
+.quiz-options{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.quiz-opt{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:12px 16px;cursor:pointer;font-size:13px;color:var(--t2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+.quiz-opt:hover{border-color:var(--bd2);color:var(--t1);background:var(--s2)}
+.quiz-opt.selected{border-color:var(--cyan);color:var(--cyan);background:rgba(0,200,240,0.08)}
+.quiz-opt.correct{border-color:var(--green);color:var(--green);background:rgba(34,197,94,0.08)}
+.quiz-opt.wrong{border-color:var(--red);color:var(--red);background:rgba(239,68,68,0.08)}
+.quiz-explain{background:var(--s2);border-left:3px solid var(--purple);padding:14px;border-radius:0 var(--r) var(--r) 0;font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:16px}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:3px}
+
+.spinner{width:36px;height:36px;border:3px solid var(--s3);border-top-color:var(--cyan);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.nav-tabs{display:flex;gap:0;border-bottom:1px solid var(--bd);background:var(--s1)}
+.nav-tab{padding:10px 18px;font-size:13px;font-weight:600;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s}
+.nav-tab:hover{color:var(--t2)}
+.nav-tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+
+pre{white-space:pre-wrap;word-break:break-word}
+
+.cheatsheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:20px}
+.cs-card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:14px}
+.cs-card h4{font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px}
+.cs-card pre{font-family:var(--mono);font-size:11px;color:var(--t2);line-height:1.7}
+
+.progress-section{padding:20px 24px}
+.prog-header{font-size:18px;font-weight:800;margin-bottom:16px}
+.prog-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd)}
+.prog-icon{width:36px;height:36px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.prog-info{flex:1}
+.prog-name{font-size:13px;font-weight:700;color:var(--t1)}
+.prog-sub{font-size:11px;color:var(--t3);margin-top:2px}
+.prog-bar-wrap{width:100px}
+.prog-bar{height:4px;background:var(--s3);border-radius:2px;overflow:hidden;margin-top:4px}
+.prog-bar-fill{height:100%;border-radius:2px}
+</style>
+
+<div id="app">
+  <div id="topbar">
+    <div class="logo">SQL<span>Mastery</span></div>
+    <div style="font-size:11px;color:var(--t3);margin-left:4px">Beta</div>
+    <div style="margin-left:20px;display:flex;gap:6px">
+      <button class="btn btn-hint" onclick="showView('home')" style="padding:5px 12px;font-size:12px"><i class="ti ti-home"></i> Home</button>
+      <button class="btn btn-hint" onclick="showView('progress')" style="padding:5px 12px;font-size:12px"><i class="ti ti-chart-bar"></i> Progress</button>
+      <button class="btn btn-hint" onclick="showView('cheatsheet')" style="padding:5px 12px;font-size:12px"><i class="ti ti-file-text"></i> Cheatsheet</button>
+      <button class="btn btn-ai" onclick="showView('ai')" style="padding:5px 12px;font-size:12px"><i class="ti ti-robot"></i> AI Tutor</button>
+    </div>
+    <div class="xp-bar">
+      <i class="ti ti-bolt" style="color:var(--yellow);font-size:14px"></i>
+      <span id="xp-label" style="font-weight:700;color:var(--yellow)">0 XP</span>
+      <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      <div class="streak"><i class="ti ti-flame"></i><span id="streak-num">0</span></div>
+    </div>
+  </div>
+
+  <div id="sidebar">
+    <div id="sidebar-content"></div>
+    <div class="sidebar-progress">
+      <div class="sp-label">Overall Progress — <span id="overall-pct">0</span>%</div>
+      <div class="sp-bar"><div class="sp-fill" id="overall-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="view-container"></div>
+  </div>
+</div>
+
+<script>
+const CURRICULUM = [
+  {
+    id:'intro', icon:'🗄️', name:'Intro to SQL', difficulty:'beginner', color:'var(--green)',
+    lessons:[
+      {
+        id:'what-is-sql', title:'What is SQL?', xp:50,
+        content:`
+          <div class="lesson-tag"><i class="ti ti-database"></i> FOUNDATION</div>
+          <h1 class="lesson-title">What is SQL?</h1>
+          <p class="lesson-sub">SQL (Structured Query Language) is the standard language for interacting with relational databases. It powers everything from small apps to enterprise data warehouses.</p>
+          <div class="concept-box">
+            <h3><i class="ti ti-bulb"></i> Core Idea</h3>
+            <p>A <strong>relational database</strong> stores data in tables — like spreadsheets but far more powerful. SQL lets you create tables, insert data, query it, update it, and delete it.</p>
+            <p>The four fundamental operations are called <strong>CRUD</strong>: Create, Read, Update, Delete.</p>
+          </div>
+          <div class="syntax-block"><span class="cmt">-- SQL is not case-sensitive, but UPPERCASE keywords are convention</span>
+<span class="kw">SELECT</span> name, age <span class="kw">FROM</span> <span class="tbl">employees</span>;
+<span class="kw">INSERT INTO</span> <span class="tbl">employees</span> (name, age) <span class="kw">VALUES</span> (<span class="str">'Harsh'</span>, <span class="num">25</span>);
+<span class="kw">UPDATE</span> <span class="tbl">employees</span> <span class="kw">SET</span> age = <span class="num">26</span> <span class="kw">WHERE</span> name = <span class="str">'Harsh'</span>;
+<span class="kw">DELETE FROM</span> <span class="tbl">employees</span> <span class="kw">WHERE</span> age &lt; <span class="num">18</span>;</div>
+          <div class="info-callout"><i class="ti ti-info-circle ic-icon"></i><p>SQL is <strong>declarative</strong> — you say WHAT you want, not HOW to get it. The database engine figures out the most efficient way to execute your query.</p></div>
+          <div class="concept-box">
+            <h3><i class="ti ti-database"></i> Why SQL Matters for Data Engineers</h3>
+            <p>As a data engineer, SQL is your most-used tool. You'll write complex queries for pipelines, use it inside PySpark, dbt models, and Airflow DAGs — and SQL interview questions are the #1 filter at top companies.</p>
+          </div>
+        `,
+        quiz:[
+          {q:'What does SQL stand for?', opts:['Structured Query Language','Simple Query Logic','System Query Loop','Standard Question Language'], ans:0, explain:'SQL = Structured Query Language. It is the ISO standard for relational database interaction.'},
+          {q:'Which operation in CRUD corresponds to SELECT?', opts:['Create','Read','Update','Delete'], ans:1, explain:'SELECT retrieves (reads) data. INSERT = Create, UPDATE = Update, DELETE = Delete.'},
+        ]
+      },
+      {
+        id:'creating-tables', title:'Creating Tables', xp:80,
+        content:`
+          <div class="lesson-tag"><i class="ti ti-table"></i> DDL</div>
+          <h1 class="lesson-title">Creating Tables</h1>
+          <p class="lesson-sub">Tables are the foundation of relational databases. Every piece of data lives in a table with defined columns and data types.</p>
+          <div class="concept-box">
+            <h3><i class="ti ti-code"></i> CREATE TABLE Syntax</h3>
+            <p>You define each column with a name and a data type. Common types: <code>INTEGER</code>, <code>TEXT</code>, <code>REAL</code>, <code>DATE</code>, <code>BOOLEAN</code>.</p>
+          </div>
+          <div class="syntax-block"><span class="kw">CREATE TABLE</span> <span class="tbl">employees</span> (
+  employee_id  <span class="kw">INTEGER</span>  <span class="kw">PRIMARY KEY</span>,
+  first_name   <span class="kw">TEXT</span>     <span class="kw">NOT NULL</span>,
+  last_name    <span class="kw">TEXT</span>     <span class="kw">NOT NULL</span>,
+  department   <span class="kw">TEXT</span>,
+  salary       <span class="kw">REAL</span>     <span class="kw">DEFAULT</span> <span class="num">0.0</span>,
+  hire_date    <span class="kw">TEXT</span>
+);</div>
+          <div class="example-grid">
+            <div class="eg-card"><h4>INTEGER</h4><pre>Whole numbers: 1, 42, -7\nIDs, counts, ages</pre></div>
+            <div class="eg-card"><h4>TEXT / VARCHAR</h4><pre>Strings: 'Harsh', 'Pune'\nNames, emails, codes</pre></div>
+            <div class="eg-card"><h4>REAL / DECIMAL</h4><pre>Decimals: 99.99, 3.14\nSalary, price, score</pre></div>
+            <div class="eg-card"><h4>DATE / TEXT</h4><pre>'2024-01-15'\nTimestamps, deadlines</pre></div>
+          </div>
+          <div class="warn-callout"><i class="ti ti-alert-triangle wc-icon"></i><p><strong>Best Practice:</strong> Always define a PRIMARY KEY. Use NOT NULL where data must exist. Choose the narrowest data type that fits your data.</p></div>
+        `,
+        quiz:[
+          {q:'Which constraint ensures a column cannot store NULL values?', opts:['UNIQUE','PRIMARY KEY','NOT NULL','DEFAULT'], ans:2, explain:'NOT NULL forces the column to always have a value. PRIMARY KEY also implies NOT NULL but also requires uniqueness.'},
+          {q:'What is the correct data type for storing a price like 19.99?', opts:['INTEGER','TEXT','REAL','BOOLEAN'], ans:2, explain:'REAL (or DECIMAL/FLOAT) handles decimal numbers. INTEGER would truncate to 19, losing the cents.'},
+        ]
+      },
+    ],
+    exercises:[
+      {
+        id:'ex-create-emp', title:'Create an employees table', difficulty:'easy', xp:100,
+        desc:'Create a table called employees with columns: id (INTEGER, primary key), name (TEXT, not null), department (TEXT), salary (REAL), and hire_date (TEXT).',
+        schema:'employees: id INTEGER PK, name TEXT, department TEXT, salary REAL, hire_date TEXT',
+        setup:``,
+        solution:`CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, department TEXT, salary REAL, hire_date TEXT);`,
+        check:(db)=>{try{db.run('INSERT INTO employees VALUES (1,"Test","Eng",50000,"2024-01-01")');return true}catch(e){return false}},
+      }
+    ]
+  },
+  {
+    id:'select', icon:'🔍', name:'Querying Data', difficulty:'beginner', color:'var(--cyan)',
+    lessons:[
+      {
+        id:'select-basics', title:'SELECT Basics', xp:80,
+        content:`
+          <div class="lesson-tag"><i class="ti ti-search"></i> QUERYING</div>
+          <h1 class="lesson-title">SELECT — Reading Data</h1>
+          <p class="lesson-sub">SELECT is the most-used SQL statement. It retrieves rows from one or more tables.</p>
+          <div class="syntax-block"><span class="cmt">-- Select specific columns</span>
+<span class="kw">SELECT</span> first_name, last_name, salary
+<span class="kw">FROM</span> <span class="tbl">employees</span>;
+
+<span class="cmt">-- Select all columns</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span>;
+
+<span class="cmt">-- Column alias with AS</span>
+<span class="kw">SELECT</span> first_name <span class="kw">AS</span> name, salary * <span class="num">12</span> <span class="kw">AS</span> annual_salary
+<span class="kw">FROM</span> <span class="tbl">employees</span>;</div>
+          <div class="concept-box">
+            <h3><i class="ti ti-sort-descending"></i> ORDER BY</h3>
+            <p>Sort results with ORDER BY. Default is ASC (ascending). Use DESC for descending.</p>
+          </div>
+          <div class="syntax-block"><span class="kw">SELECT</span> name, salary <span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>;
+
+<span class="cmt">-- Multiple columns: primary sort first</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">ORDER BY</span> department <span class="kw">ASC</span>, salary <span class="kw">DESC</span>;</div>
+          <div class="concept-box">
+            <h3><i class="ti ti-player-skip-forward"></i> LIMIT &amp; OFFSET</h3>
+            <p>LIMIT restricts how many rows are returned — essential for pagination and large datasets.</p>
+          </div>
+          <div class="syntax-block"><span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">LIMIT</span> <span class="num">10</span>;
+<span class="cmt">-- Skip first 10, get next 5 (pagination)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">LIMIT</span> <span class="num">5</span> <span class="kw">OFFSET</span> <span class="num">10</span>;</div>
+          <div class="concept-box">
+            <h3><i class="ti ti-copy"></i> DISTINCT</h3>
+            <p>Remove duplicate values from your result set.</p>
+          </div>
+          <div class="syntax-block"><span class="kw">SELECT DISTINCT</span> department <span class="kw">FROM</span> <span class="tbl">employees</span>;</div>
+          <div class="info-callout"><i class="ti ti-info-circle ic-icon"></i><p><strong>LeetCode tip:</strong> Many easy/medium problems only need SELECT + ORDER BY + LIMIT. Master these before joins.</p></div>
+        `,
+        quiz:[
+          {q:'What does SELECT * FROM employees return?', opts:['Only the first row','All columns and all rows','Only distinct rows','The table schema'], ans:1, explain:'* is a wildcard meaning "all columns". Without a WHERE clause, all rows are returned.'},
+          {q:'How do you get the top 5 highest paid employees?', opts:['SELECT TOP 5 FROM employees','SELECT * FROM employees LIMIT 5 ORDER BY salary','SELECT * FROM employees ORDER BY salary DESC LIMIT 5','SELECT * FROM employees WHERE rank <= 5'], ans:2, explain:'First ORDER BY salary DESC to sort highest first, then LIMIT 5 to take only the top 5. Order matters!'},
+        ]
+      },
+      {
+        id:'distinct-alias', title:'DISTINCT & Aliases', xp:60,
+        content:`
+          <div class="lesson-tag"><i class="ti ti-tag"></i> QUERYING</div>
+          <h1 class="lesson-title">DISTINCT &amp; Column Aliases</h1>
+          <p class="lesson-sub">Control duplicates in output and rename columns for cleaner results.</p>
+          <div class="syntax-block"><span class="cmt">-- Remove duplicate department values</span>
+<span class="kw">SELECT DISTINCT</span> department <span class="kw">FROM</span> <span class="tbl">employees</span>;
+
+<span class="cmt">-- Count distinct departments</span>
+<span class="kw">SELECT COUNT</span>(<span class="kw">DISTINCT</span> department) <span class="kw">AS</span> dept_count
+<span class="kw">FROM</span> <span class="tbl">employees</span>;
+
+<span class="cmt">-- Alias expressions</span>
+<span class="kw">SELECT</span>
+  first_name || <span class="str">' '</span> || last_name <span class="kw">AS</span> full_name,
+  salary * <span class="num">0.1</span> <span class="kw">AS</span> bonus
+<span class="kw">FROM</span> <span class="tbl">employees</span>;</div>
+          <div class="warn-callout"><i class="ti ti-alert-triangle wc-icon"></i><p>You <strong>cannot</strong> use a column alias in a WHERE clause — the alias is assigned after filtering. Use it in ORDER BY and HAVING instead.</p></div>
+        `,
+        quiz:[
+          {q:'Can you use a column alias in a WHERE clause?', opts:['Yes, always','No, aliases are resolved after WHERE','Only with GROUP BY','Only with subqueries'], ans:1, explain:'SQL processes WHERE before SELECT, so aliases defined in SELECT are not yet available in WHERE. Use subqueries or CTEs to work around this.'},
+        ]
+      }
+    ],
+    exercises:[
+      {
+        id:'ex-select1', title:'Top 3 Highest Salaries', difficulty:'easy', xp:100,
+        desc:'From the employees table, select name and salary of the top 3 highest paid employees. Order by salary descending.',
+        schema:'employees(id, name, department, salary, hire_date)',
+        setup:`CREATE TABLE employees(id INTEGER,name TEXT,department TEXT,salary REAL,hire_date TEXT);
+INSERT INTO employees VALUES(1,'Riya Sharma','Engineering',95000,'2021-03-01');
+INSERT INTO employees VALUES(2,'Arjun Patel','Marketing',72000,'2020-07-15');
+INSERT INTO employees VALUES(3,'Priya Singh','Engineering',88000,'2022-01-10');
+INSERT INTO employees VALUES(4,'Rohit Kumar','Sales',65000,'2019-11-20');
+INSERT INTO employees VALUES(5,'Neha Gupta','Engineering',102000,'2021-09-05');`,
+        solution:`SELECT name, salary FROM employees ORDER BY salary DESC LIMIT 3;`,
+        check:(db,res)=>res&&res.length>0&&res[0].values.length===3&&res[0].values[0][1]===102000,
+      },
+      {
+        id:'ex-select2', title:'Distinct Departments', difficulty:'easy', xp:80,
+        desc:'Find all unique departments in the employees table. Sort alphabetically.',
+        schema:'employees(id, name, department, salary, hire_date)',
+        setup:`CREATE TABLE employees(id INTEGER,name TEXT,department TEXT,salary REAL,hire_date TEXT);
+INSERT INTO employees VALUES(1,'Riya Sharma','Engineering',95000,'2021-03-01');
+INSERT INTO employees VALUES(2,'Arjun Patel','Marketing',72000,'2020-07-15');
+INSERT INTO employees VALUES(3,'Priya Singh','Engineering',88000,'2022-01-10');
+INSERT INTO employees VALUES(4,'Rohit Kumar','Sales',65000,'2019-11-20');
+INSERT INTO employees VALUES(5,'Neha Gupta','HR',102000,'2021-09-05');`,
+        solution:`SELECT DISTINCT department FROM employees ORDER BY department;`,
+        check:(db,res)=>res&&res[0]&&res[0].values.length===4,
+      }
+    ]
+  },
+  {
+    id:'filtering', icon:'🎯', name:'Filtering Data', difficulty:'beginner', color:'var(--orange)',
+    lessons:[
+      {
+        id:'where-clause', title:'WHERE Clause', xp:90,
+        content:`
+          <div class="lesson-tag"><i class="ti ti-filter"></i> FILTERING</div>
+          <h1 class="lesson-title">WHERE — Filtering Rows</h1>
+          <p class="lesson-sub">WHERE filters rows based on conditions. It is the most powerful tool for retrieving exactly the data you need.</p>
+          <div class="syntax-block"><span class="cmt">-- Comparison operators</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">WHERE</span> salary > <span class="num">80000</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">WHERE</span> department = <span class="str">'Engineering'</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">WHERE</span> salary != <span class="num">0</span>;
+
+<span class="cmt">-- BETWEEN (inclusive on both ends)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">WHERE</span> salary <span class="kw">BETWEEN</span> <span class="num">50000</span> <span class="kw">AND</span> <span class="num">90000</span>;
+
+<span class="cmt">-- IN (match any value in a list)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">WHERE</span> department <span class="kw">IN</span> (<span class="str">'Engineering'</span>, <span class="str">'Data'</span>, <span class="str">'DevOps'</span>);
+
+<span class="cmt">-- LIKE (pattern matching)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">WHERE</span> name <span class="kw">LIKE</span> <span class="str">'A%'</span>;
+<span class="cmt">-- % = any chars, _ = single char</span>
+
+<span class="cmt">-- AND / OR / NOT</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">WHERE</span> department = <span class="str">'Engineering'</span> <span class="kw">AND</span> salary > <span class="num">90000</span>;
+
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">WHERE</span> <span class="kw">NOT</span> department = <span class="str">'Sales'</span>;</div>
+          <div class="info-callout"><i class="ti ti-info-circle ic-icon"></i><p><strong>NULL handling:</strong> Use <code>IS NULL</code> and <code>IS NOT NULL</code> — never <code>= NULL</code>. NULL compared with = always returns UNKNOWN, not TRUE or FALSE.</p></div>
+          <div class="syntax-block"><span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">WHERE</span> manager_id <span class="kw">IS NULL</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">WHERE</span> bonus <span class="kw">IS NOT NULL</span>;</div>
+        `,
+        quiz:[
+          {q:'Which finds employees earning between 50k and 100k inclusive?', opts:['WHERE salary > 50000 AND salary < 100000','WHERE salary BETWEEN 50000 AND 100000','WHERE salary IN (50000, 100000)','WHERE 50000 <= salary OR salary <= 100000'], ans:1, explain:'BETWEEN is inclusive on both ends. It equals WHERE salary >= 50000 AND salary <= 100000.'},
+          {q:"How do you find rows where a column is NULL?", opts:['WHERE col = NULL','WHERE col == NULL','WHERE col IS NULL','WHERE ISNULL(col)'], ans:2, explain:'NULL is not equal to anything, including itself. IS NULL is the correct SQL syntax.'},
+        ]
+      }
+    ],
+    exercises:[
+      {
+        id:'ex-filter1', title:'High Earners in Engineering', difficulty:'easy', xp:100,
+        desc:'Find all employees in the Engineering department with a salary greater than 85000. Return name, department, and salary.',
+        schema:'employees(id, name, department, salary, hire_date)',
+        setup:`CREATE TABLE employees(id INTEGER,name TEXT,department TEXT,salary REAL,hire_date TEXT);
+INSERT INTO employees VALUES(1,'Riya Sharma','Engineering',95000,'2021-03-01');
+INSERT INTO employees VALUES(2,'Arjun Patel','Marketing',72000,'2020-07-15');
+INSERT INTO employees VALUES(3,'Priya Singh','Engineering',88000,'2022-01-10');
+INSERT INTO employees VALUES(4,'Rohit Kumar','Sales',65000,'2019-11-20');
+INSERT INTO employees VALUES(5,'Neha Gupta','Engineering',102000,'2021-09-05');
+INSERT INTO employees VALUES(6,'Vikram Nair','Engineering',78000,'2023-02-14');`,
+        solution:`SELECT name, department, salary FROM employees WHERE department = 'Engineering' AND salary > 85000 ORDER BY salary DESC;`,
+        check:(db,res)=>res&&res[0]&&res[0].values.length===3,
+      }
+    ]
+  },
+  {
+    id:'aggregates', icon:'📊', name:'Aggregate Functions', difficulty:'beginner', color:'var(--purple)',
+    lessons:[
+      {
+        id:'agg-functions', title:'COUNT, SUM, AVG, MIN, MAX', xp:120,
+        content:`
+          <div class="lesson-tag"><i class="ti ti-chart-bar"></i> AGGREGATION</div>
+          <h1 class="lesson-title">Aggregate Functions</h1>
+          <p class="lesson-sub">Aggregates compute a single value from multiple rows. They are the backbone of analytical SQL.</p>
+          <div class="syntax-block"><span class="kw">SELECT</span>
+  <span class="fn">COUNT</span>(*)            <span class="kw">AS</span> total_employees,
+  <span class="fn">COUNT</span>(manager_id)   <span class="kw">AS</span> with_manager,
+  <span class="fn">SUM</span>(salary)          <span class="kw">AS</span> total_payroll,
+  <span class="fn">AVG</span>(salary)          <span class="kw">AS</span> avg_salary,
+  <span class="fn">MIN</span>(salary)          <span class="kw">AS</span> min_salary,
+  <span class="fn">MAX</span>(salary)          <span class="kw">AS</span> max_salary
+<span class="kw">FROM</span> <span class="tbl">employees</span>;</div>
+          <div class="concept-box">
+            <h3><i class="ti ti-layout-grid"></i> GROUP BY</h3>
+            <p>GROUP BY splits rows into groups and applies the aggregate to each group separately. Every column in SELECT that is NOT aggregated must appear in GROUP BY.</p>
+          </div>
+          <div class="syntax-block"><span class="kw">SELECT</span>
+  department,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> headcount,
+  <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_salary,
+  <span class="fn">MAX</span>(salary) <span class="kw">AS</span> top_earner
+<span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">GROUP BY</span> department
+<span class="kw">ORDER BY</span> avg_salary <span class="kw">DESC</span>;</div>
+          <div class="concept-box">
+            <h3><i class="ti ti-filter"></i> HAVING — Filter Groups</h3>
+            <p>HAVING filters groups after aggregation. WHERE filters rows before grouping. Remember: WHERE → GROUP BY → HAVING → ORDER BY.</p>
+          </div>
+          <div class="syntax-block"><span class="cmt">-- Departments with more than 5 employees AND avg salary > 80k</span>
+<span class="kw">SELECT</span> department, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> cnt, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal
+<span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">WHERE</span> hire_date > <span class="str">'2020-01-01'</span>
+<span class="kw">GROUP BY</span> department
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) > <span class="num">5</span>
+<span class="kw">ORDER BY</span> avg_sal <span class="kw">DESC</span>;</div>
+          <div class="info-callout"><i class="ti ti-info-circle ic-icon"></i><p><strong>LeetCode pattern:</strong> "Find categories/groups where [aggregate condition]" → always GROUP BY + HAVING. This pattern appears in dozens of medium-level problems.</p></div>
+        `,
+        quiz:[
+          {q:'What is the correct ORDER of clauses?', opts:['GROUP BY → WHERE → HAVING → ORDER BY','WHERE → HAVING → GROUP BY → ORDER BY','WHERE → GROUP BY → HAVING → ORDER BY','HAVING → WHERE → GROUP BY → ORDER BY'], ans:2, explain:'SQL logical order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT. WHERE runs before grouping; HAVING runs after.'},
+          {q:'Does COUNT(*) count NULL values?', opts:['No, it skips NULLs','Yes, it counts all rows including NULLs','Only with DISTINCT','Depends on the database'], ans:1, explain:'COUNT(*) counts ALL rows, including those with NULLs. COUNT(column) skips NULLs in that column.'},
+        ]
+      }
+    ],
+    exercises:[
+      {
+        id:'ex-agg1', title:'Revenue by Category', difficulty:'easy', xp:120,
+        desc:'Find total revenue for each product category. Return category and total_revenue. Order by total_revenue descending.',
+        schema:'orders(order_id, product, category, amount, order_date)',
+        setup:`CREATE TABLE orders(order_id INTEGER,product TEXT,category TEXT,amount REAL,order_date TEXT);
+INSERT INTO orders VALUES(1,'Laptop','Electronics',75000,'2024-01-10');
+INSERT INTO orders VALUES(2,'Phone','Electronics',45000,'2024-01-11');
+INSERT INTO orders VALUES(3,'Shirt','Clothing',1200,'2024-01-12');
+INSERT INTO orders VALUES(4,'Jeans','Clothing',2500,'2024-01-13');
+INSERT INTO orders VALUES(5,'Sofa','Furniture',35000,'2024-01-14');
+INSERT INTO orders VALUES(6,'Table','Furniture',18000,'2024-01-15');
+INSERT INTO orders VALUES(7,'Headphones','Electronics',8000,'2024-01-16');`,
+        solution:`SELECT category, SUM(amount) AS total_revenue FROM orders GROUP BY category ORDER BY total_revenue DESC;`,
+        check:(db,res)=>res&&res[0]&&res[0].values[0][0]==='Electronics',
+      },
+      {
+        id:'ex-agg2', title:'Departments with High Headcount', difficulty:'medium', xp:150,
+        desc:'Find departments with more than 1 employee. Show department, employee count (as headcount), and average salary (as avg_salary) rounded to 2 decimals.',
+        schema:'employees(id, name, department, salary, hire_date)',
+        setup:`CREATE TABLE employees(id INTEGER,name TEXT,department TEXT,salary REAL,hire_date TEXT);
+INSERT INTO employees VALUES(1,'Riya Sharma','Engineering',95000,'2021-03-01');
+INSERT INTO employees VALUES(2,'Arjun Patel','Marketing',72000,'2020-07-15');
+INSERT INTO employees VALUES(3,'Priya Singh','Engineering',88000,'2022-01-10');
+INSERT INTO employees VALUES(4,'Rohit Kumar','Sales',65000,'2019-11-20');
+INSERT INTO employees VALUES(5,'Neha Gupta','Engineering',102000,'2021-09-05');`,
+        solution:`SELECT department, COUNT(*) AS headcount, ROUND(AVG(salary),2) AS avg_salary FROM employees GROUP BY department HAVING COUNT(*) > 1 ORDER BY headcount DESC;`,
+        check:(db,res)=>res&&res[0]&&res[0].values.length===1&&res[0].values[0][0]==='Engineering',
+      }
+    ]
+  },
+  {
+    id:'joins', icon:'🔗', name:'SQL Joins', difficulty:'intermediate', color:'var(--yellow)',
+    lessons:[
+      {
+        id:'joins-intro', title:'INNER JOIN', xp:150,
+        content:`
+          <div class="lesson-tag"><i class="ti ti-arrows-join"></i> JOINS</div>
+          <h1 class="lesson-title">SQL Joins</h1>
+          <p class="lesson-sub">Joins combine rows from multiple tables based on a related column. This is where relational databases become truly powerful.</p>
+          <div class="concept-box">
+            <h3><i class="ti ti-circle-dot"></i> INNER JOIN</h3>
+            <p>Returns only rows where the join condition matches in BOTH tables. Non-matching rows from either table are excluded.</p>
+          </div>
+          <div class="syntax-block"><span class="kw">SELECT</span>
+  e.name,
+  e.salary,
+  d.department_name,
+  d.budget
+<span class="kw">FROM</span> <span class="tbl">employees</span> e
+<span class="kw">INNER JOIN</span> <span class="tbl">departments</span> d
+  <span class="kw">ON</span> e.department_id = d.id
+<span class="kw">WHERE</span> d.budget > <span class="num">1000000</span>
+<span class="kw">ORDER BY</span> e.salary <span class="kw">DESC</span>;</div>
+          <div class="concept-box">
+            <h3><i class="ti ti-circle-half"></i> LEFT JOIN</h3>
+            <p>Returns ALL rows from the left table, with matched rows from the right. If no match, right side columns are NULL. Great for finding "orphaned" records.</p>
+          </div>
+          <div class="syntax-block"><span class="cmt">-- Find employees with NO department assigned</span>
+<span class="kw">SELECT</span> e.name, d.department_name
+<span class="kw">FROM</span> <span class="tbl">employees</span> e
+<span class="kw">LEFT JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> e.dept_id = d.id
+<span class="kw">WHERE</span> d.id <span class="kw">IS NULL</span>;</div>
+          <div class="concept-box">
+            <h3><i class="ti ti-circle"></i> RIGHT JOIN &amp; FULL OUTER JOIN</h3>
+            <p>RIGHT JOIN: all right rows + matched left rows. FULL OUTER JOIN in SQLite: use UNION of LEFT + RIGHT joins.</p>
+          </div>
+          <div class="syntax-block"><span class="cmt">-- FULL OUTER JOIN simulation in SQLite</span>
+<span class="kw">SELECT</span> e.name, d.department_name
+<span class="kw">FROM</span> <span class="tbl">employees</span> e <span class="kw">LEFT JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> e.dept_id = d.id
+<span class="kw">UNION</span>
+<span class="kw">SELECT</span> e.name, d.department_name
+<span class="kw">FROM</span> <span class="tbl">departments</span> d <span class="kw">LEFT JOIN</span> <span class="tbl">employees</span> e <span class="kw">ON</span> e.dept_id = d.id;</div>
+          <div class="info-callout"><i class="ti ti-info-circle ic-icon"></i><p><strong>Interview tip:</strong> "LEFT JOIN + WHERE right.id IS NULL" is a classic pattern to find records in one table with no matching record in another. This appears constantly in LeetCode SQL problems.</p></div>
+        `,
+        quiz:[
+          {q:'Which join returns all rows from the left table, even if there is no match?', opts:['INNER JOIN','RIGHT JOIN','LEFT JOIN','CROSS JOIN'], ans:2, explain:'LEFT JOIN (or LEFT OUTER JOIN) keeps all rows from the left table, filling right-side columns with NULL when there is no match.'},
+          {q:'How do you find employees with no assigned department using LEFT JOIN?', opts:['WHERE dept_id = 0','WHERE d.id IS NULL after LEFT JOIN','WHERE NOT EXISTS department','INNER JOIN on NULL dept_id'], ans:1, explain:'LEFT JOIN all employees to departments. Rows with no match will have NULL in d.id. Filter WHERE d.id IS NULL to isolate unmatched employees.'},
+        ]
+      }
+    ],
+    exercises:[
+      {
+        id:'ex-join1', title:'Employees with Department Names', difficulty:'easy', xp:120,
+        desc:"Join employees to departments to get each employee's name, salary, and department_name. Only include employees that have a matching department.",
+        schema:'employees(id, name, dept_id, salary) | departments(id, department_name)',
+        setup:`CREATE TABLE employees(id INTEGER,name TEXT,dept_id INTEGER,salary REAL);
+CREATE TABLE departments(id INTEGER,department_name TEXT);
+INSERT INTO departments VALUES(1,'Engineering'),(2,'Marketing'),(3,'Sales');
+INSERT INTO employees VALUES(1,'Riya Sharma',1,95000),(2,'Arjun Patel',2,72000),(3,'Priya Singh',1,88000),(4,'Rohit Kumar',3,65000),(5,'Neha Gupta',NULL,55000);`,
+        solution:`SELECT e.name, e.salary, d.department_name FROM employees e INNER JOIN departments d ON e.dept_id = d.id ORDER BY e.salary DESC;`,
+        check:(db,res)=>res&&res[0]&&res[0].values.length===4,
+      },
+      {
+        id:'ex-join2', title:'Employees Without Departments', difficulty:'medium', xp:150,
+        desc:'Find all employees who are NOT assigned to any department. Return only their name.',
+        schema:'employees(id, name, dept_id, salary) | departments(id, department_name)',
+        setup:`CREATE TABLE employees(id INTEGER,name TEXT,dept_id INTEGER,salary REAL);
+CREATE TABLE departments(id INTEGER,department_name TEXT);
+INSERT INTO departments VALUES(1,'Engineering'),(2,'Marketing');
+INSERT INTO employees VALUES(1,'Riya Sharma',1,95000),(2,'Arjun Patel',2,72000),(3,'Ghost User',NULL,0),(4,'Priya Singh',NULL,80000);`,
+        solution:`SELECT e.name FROM employees e LEFT JOIN departments d ON e.dept_id = d.id WHERE d.id IS NULL;`,
+        check:(db,res)=>res&&res[0]&&res[0].values.length===2,
+      }
+    ]
+  },
+  {
+    id:'window', icon:'🪟', name:'Window Functions', difficulty:'advanced', color:'var(--red)',
+    lessons:[
+      {
+        id:'window-intro', title:'Window Functions', xp:200,
+        content:`
+          <div class="lesson-tag"><i class="ti ti-layout-rows"></i> ADVANCED</div>
+          <h1 class="lesson-title">Window Functions</h1>
+          <p class="lesson-sub">Window functions perform calculations across a set of rows related to the current row — without collapsing them like GROUP BY. These are essential for data engineering and hard LeetCode problems.</p>
+          <div class="concept-box">
+            <h3><i class="ti ti-app-window"></i> OVER() Clause</h3>
+            <p>Every window function uses OVER(). An empty OVER() means the window is the entire result set.</p>
+          </div>
+          <div class="syntax-block"><span class="kw">SELECT</span>
+  name, salary, department,
+  <span class="fn">AVG</span>(salary) <span class="kw">OVER</span>() <span class="kw">AS</span> company_avg,
+  salary - <span class="fn">AVG</span>(salary) <span class="kw">OVER</span>() <span class="kw">AS</span> diff_from_avg
+<span class="kw">FROM</span> <span class="tbl">employees</span>;</div>
+          <div class="concept-box">
+            <h3><i class="ti ti-layout-grid"></i> PARTITION BY</h3>
+            <p>PARTITION BY divides rows into groups but keeps all rows in the output. The window function runs separately for each partition.</p>
+          </div>
+          <div class="syntax-block"><span class="kw">SELECT</span>
+  name, department, salary,
+  <span class="fn">RANK</span>() <span class="kw">OVER</span>(<span class="kw">PARTITION BY</span> department <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> dept_rank,
+  <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span>(<span class="kw">PARTITION BY</span> department <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> row_num,
+  <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span>(<span class="kw">PARTITION BY</span> department <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> dense_r
+<span class="kw">FROM</span> <span class="tbl">employees</span>;</div>
+          <div class="example-grid">
+            <div class="eg-card"><h4>RANK()</h4><pre>1, 2, 2, 4 (skips 3)\nTies get same rank</pre></div>
+            <div class="eg-card"><h4>DENSE_RANK()</h4><pre>1, 2, 2, 3 (no skip)\nCompact ranking</pre></div>
+            <div class="eg-card"><h4>ROW_NUMBER()</h4><pre>1, 2, 3, 4 (unique)\nNo ties allowed</pre></div>
+            <div class="eg-card"><h4>NTILE(n)</h4><pre>Divides into n buckets\nFor percentiles</pre></div>
+          </div>
+          <div class="concept-box">
+            <h3><i class="ti ti-trending-up"></i> LAG &amp; LEAD</h3>
+            <p>Access values from previous or next rows. Critical for calculating day-over-day changes, running differences.</p>
+          </div>
+          <div class="syntax-block"><span class="kw">SELECT</span>
+  order_date,
+  revenue,
+  <span class="fn">LAG</span>(revenue, <span class="num">1</span>) <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> order_date) <span class="kw">AS</span> prev_revenue,
+  revenue - <span class="fn">LAG</span>(revenue, <span class="num">1</span>) <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> order_date) <span class="kw">AS</span> day_change
+<span class="kw">FROM</span> <span class="tbl">daily_sales</span>;</div>
+          <div class="concept-box">
+            <h3><i class="ti ti-plus"></i> Rolling Totals with Window Frames</h3>
+          </div>
+          <div class="syntax-block"><span class="cmt">-- Rolling 7-day sum</span>
+<span class="kw">SELECT</span>
+  order_date, revenue,
+  <span class="fn">SUM</span>(revenue) <span class="kw">OVER</span>(
+    <span class="kw">ORDER BY</span> order_date
+    <span class="kw">ROWS BETWEEN</span> <span class="num">6</span> <span class="kw">PRECEDING AND CURRENT ROW</span>
+  ) <span class="kw">AS</span> rolling_7d
+<span class="kw">FROM</span> <span class="tbl">daily_sales</span>;</div>
+          <div class="info-callout"><i class="ti ti-info-circle ic-icon"></i><p><strong>LeetCode Hard pattern:</strong> "Nth highest salary per department" = DENSE_RANK() OVER(PARTITION BY dept ORDER BY salary DESC) then filter WHERE rank = N in a subquery or CTE.</p></div>
+        `,
+        quiz:[
+          {q:'What is the difference between RANK() and DENSE_RANK()?', opts:['No difference','RANK skips numbers after ties, DENSE_RANK does not','DENSE_RANK skips, RANK does not','RANK works with PARTITION, DENSE_RANK does not'], ans:1, explain:'If two rows tie at rank 2, RANK gives both 2 and then skips to 4. DENSE_RANK gives both 2 and then continues to 3.'},
+          {q:'Which function accesses a value from the PREVIOUS row?', opts:['LEAD','PREV','LAG','OFFSET'], ans:2, explain:'LAG(column, n) accesses the value from n rows before the current row. LEAD(column, n) accesses n rows ahead.'},
+        ]
+      }
+    ],
+    exercises:[
+      {
+        id:'ex-win1', title:'Rank Employees by Salary per Department', difficulty:'hard', xp:200,
+        desc:'For each employee, show name, department, salary, and their dense rank within their department by salary (highest = rank 1). Return only employees ranked 1 or 2.',
+        schema:'employees(id, name, department, salary)',
+        setup:`CREATE TABLE employees(id INTEGER,name TEXT,department TEXT,salary REAL);
+INSERT INTO employees VALUES(1,'Riya','Engineering',95000),(2,'Priya','Engineering',88000),(3,'Vikram','Engineering',88000),(4,'Arjun','Marketing',72000),(5,'Neha','Marketing',68000),(6,'Rohit','Sales',65000);`,
+        solution:`WITH ranked AS (SELECT name, department, salary, DENSE_RANK() OVER(PARTITION BY department ORDER BY salary DESC) AS dept_rank FROM employees) SELECT * FROM ranked WHERE dept_rank <= 2;`,
+        check:(db,res)=>{
+          try{
+            const r=db.exec("WITH ranked AS (SELECT name,department,salary,DENSE_RANK() OVER(PARTITION BY department ORDER BY salary DESC) AS dept_rank FROM employees) SELECT * FROM ranked WHERE dept_rank<=2");
+            return r&&r[0]&&r[0].values.length===5;
+          }catch(e){return false;}
+        },
+      }
+    ]
+  },
+  {
+    id:'subqueries', icon:'🪆', name:'Subqueries & CTEs', difficulty:'advanced', color:'var(--cyan2)',
+    lessons:[
+      {
+        id:'subquery-intro', title:'Subqueries & CTEs', xp:160,
+        content:`
+          <div class="lesson-tag"><i class="ti ti-brackets"></i> ADVANCED</div>
+          <h1 class="lesson-title">Subqueries &amp; CTEs</h1>
+          <p class="lesson-sub">Subqueries embed one query inside another. CTEs (Common Table Expressions) make complex queries readable and reusable.</p>
+          <div class="concept-box">
+            <h3><i class="ti ti-code"></i> Scalar Subquery</h3>
+            <p>Returns a single value, used in WHERE or SELECT.</p>
+          </div>
+          <div class="syntax-block"><span class="cmt">-- Employees earning above company average</span>
+<span class="kw">SELECT</span> name, salary
+<span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">WHERE</span> salary > (<span class="kw">SELECT</span> <span class="fn">AVG</span>(salary) <span class="kw">FROM</span> <span class="tbl">employees</span>);</div>
+          <div class="concept-box">
+            <h3><i class="ti ti-table"></i> Subquery in FROM (Derived Table)</h3>
+          </div>
+          <div class="syntax-block"><span class="kw">SELECT</span> dept, avg_sal
+<span class="kw">FROM</span> (
+  <span class="kw">SELECT</span> department <span class="kw">AS</span> dept, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal
+  <span class="kw">FROM</span> <span class="tbl">employees</span>
+  <span class="kw">GROUP BY</span> department
+) <span class="kw">AS</span> dept_stats
+<span class="kw">WHERE</span> avg_sal > <span class="num">80000</span>;</div>
+          <div class="concept-box">
+            <h3><i class="ti ti-share"></i> CTEs with WITH</h3>
+            <p>CTEs are named, reusable subqueries. They run before the main query and improve readability dramatically.</p>
+          </div>
+          <div class="syntax-block"><span class="kw">WITH</span> dept_avg <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> department, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal
+  <span class="kw">FROM</span> <span class="tbl">employees</span>
+  <span class="kw">GROUP BY</span> department
+),
+high_earners <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span>
+  <span class="kw">WHERE</span> salary > <span class="num">90000</span>
+)
+<span class="kw">SELECT</span> h.name, h.salary, d.avg_sal
+<span class="kw">FROM</span> high_earners h
+<span class="kw">JOIN</span> dept_avg d <span class="kw">ON</span> h.department = d.department;</div>
+          <div class="info-callout"><i class="ti ti-info-circle ic-icon"></i><p><strong>Data Engineering pattern:</strong> In dbt, every model is essentially a CTE chain. Mastering CTEs is the bridge from SQL analyst to SQL data engineer.</p></div>
+        `,
+        quiz:[
+          {q:'What is the main advantage of a CTE over a subquery?', opts:['CTEs are faster','CTEs can be referenced multiple times and improve readability','CTEs work without FROM','CTEs support more functions'], ans:1, explain:'CTEs can be referenced multiple times in the same query (avoiding repetition) and make complex logic much easier to read, debug, and maintain.'},
+        ]
+      }
+    ],
+    exercises:[
+      {
+        id:'ex-cte1', title:'Above Average Earners', difficulty:'medium', xp:160,
+        desc:'Use a CTE to find employees whose salary is above the company-wide average. Return name, department, salary, and the company average (as company_avg).',
+        schema:'employees(id, name, department, salary)',
+        setup:`CREATE TABLE employees(id INTEGER,name TEXT,department TEXT,salary REAL);
+INSERT INTO employees VALUES(1,'Riya','Engineering',95000),(2,'Priya','Engineering',88000),(3,'Arjun','Marketing',72000),(4,'Neha','Marketing',68000),(5,'Rohit','Sales',110000);`,
+        solution:`WITH avg_cte AS (SELECT AVG(salary) AS company_avg FROM employees) SELECT e.name, e.department, e.salary, ROUND(a.company_avg,2) AS company_avg FROM employees e, avg_cte a WHERE e.salary > a.company_avg ORDER BY e.salary DESC;`,
+        check:(db,res)=>res&&res[0]&&res[0].values.length===3,
+      }
+    ]
+  }
+];
+
+let state = {
+  currentSection:null, currentLesson:null, currentExercise:null,
+  currentView:'home', db:null, xp:0, streak:0,
+  completed:{}, quizAnswered:{}, currentTab:'lesson',
+  aiMessages:[{role:'ai',text:'Hi! I\'m your SQL Tutor AI. Ask me anything — concepts, broken queries, or LeetCode strategies. Let\'s go! 🚀'}]
+};
+
+async function initDB(setup=''){
+  const SQL = await initSqlJs({locateFile:f=>`https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${f}`});
+  const db = new SQL.Database();
+  if(setup) db.run(setup);
+  return db;
+}
+
+function addXP(amount){
+  state.xp+=amount;
+  state.streak=Math.min(state.streak+1,99);
+  document.getElementById('xp-label').textContent=state.xp+' XP';
+  document.getElementById('xp-fill').style.width=(state.xp%500/500*100)+'%';
+  document.getElementById('streak-num').textContent=state.streak;
+  updateOverallProgress();
+}
+
+function updateOverallProgress(){
+  const total=CURRICULUM.reduce((a,s)=>a+s.lessons.length+s.exercises.length,0);
+  const done=Object.keys(state.completed).length;
+  const pct=Math.round(done/total*100);
+  document.getElementById('overall-pct').textContent=pct;
+  document.getElementById('overall-fill').style.width=pct+'%';
+}
+
+function buildSidebar(){
+  const el=document.getElementById('sidebar-content');
+  let html='';
+  CURRICULUM.forEach(section=>{
+    html+=`<div class="sidebar-section">${section.icon} ${section.name}</div>`;
+    section.lessons.forEach(l=>{
+      const done=state.completed['lesson_'+l.id];
+      const active=state.currentLesson===l.id;
+      html+=`<div class="sidebar-item ${done?'done':''} ${active?'active':''}" onclick="openLesson('${section.id}','${l.id}')">
+        <div class="si-dot"></div><span>${l.title}</span>
+        ${done?'<i class="ti ti-check si-lock" style="color:var(--green)"></i>':''}
+      </div>`;
+    });
+    section.exercises.forEach(ex=>{
+      const done=state.completed['ex_'+ex.id];
+      const active=state.currentExercise===ex.id;
+      html+=`<div class="sidebar-item ${done?'done':''} ${active?'active':''}" onclick="openExercise('${section.id}','${ex.id}')">
+        <div class="si-dot" style="background:${done?'var(--green)':section.color}"></div>
+        <i class="ti ti-terminal" style="font-size:12px;color:var(--t3)"></i>
+        <span>${ex.title}</span>
+        ${done?'<i class="ti ti-check si-lock" style="color:var(--green)"></i>':''}
+      </div>`;
+    });
+  });
+  el.innerHTML=html;
+}
+
+function showView(view){
+  state.currentView=view;
+  if(view==='home') renderHome();
+  else if(view==='progress') renderProgress();
+  else if(view==='cheatsheet') renderCheatsheet();
+  else if(view==='ai') renderAI();
+}
+
+function renderHome(){
+  const container=document.getElementById('view-container');
+  container.style.height='';
+  const done=Object.keys(state.completed).length;
+  let cards=CURRICULUM.map(s=>{
+    const sTotal=s.lessons.length+s.exercises.length;
+    const sDone=[...s.lessons,...s.exercises].filter(x=>state.completed['lesson_'+x.id]||state.completed['ex_'+x.id]).length;
+    const pct=Math.round(sDone/sTotal*100);
+    return `<div class="sec-card" onclick="openLesson('${s.id}','${s.lessons[0].id}')">
+      <span class="difficulty-badge diff-${s.difficulty}">${s.difficulty}</span>
+      <div class="sec-icon">${s.icon}</div>
+      <div class="sec-name">${s.name}</div>
+      <div class="sec-count">${s.lessons.length} lessons · ${s.exercises.length} exercises</div>
+      <div class="sec-prog"><div class="sec-prog-fill" style="width:${pct}%;background:${s.color}"></div></div>
+    </div>`;
+  }).join('');
+  container.innerHTML=`<div class="home-panel">
+    <div class="home-hero">
+      <h1>SQL Mastery Platform 🚀</h1>
+      <p>From complete beginner to solving every LeetCode SQL problem and data engineering interview. Interactive lessons, real SQL execution, and an AI tutor.</p>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" style="color:var(--cyan)">${CURRICULUM.length}</div><div class="stat-label">Sections</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--green)">${done}</div><div class="stat-label">Completed</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--orange)">${state.xp}</div><div class="stat-label">XP Earned</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--purple)">${state.streak}</div><div class="stat-label">Streak</div></div>
+      </div>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--t2);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px">All Sections</div>
+    <div class="section-cards">${cards}</div>
+  </div>`;
+}
+
+function renderProgress(){
+  const container=document.getElementById('view-container');
+  container.style.height='';
+  let items=CURRICULUM.map(s=>{
+    const sTotal=s.lessons.length+s.exercises.length;
+    const sDone=[...s.lessons,...s.exercises].filter(x=>state.completed['lesson_'+x.id]||state.completed['ex_'+x.id]).length;
+    const pct=Math.round(sDone/sTotal*100);
+    return `<div class="prog-item">
+      <div class="prog-icon" style="background:${s.color}22">${s.icon}</div>
+      <div class="prog-info">
+        <div class="prog-name">${s.name}</div>
+        <div class="prog-sub">${sDone}/${sTotal} completed · ${s.difficulty}</div>
+        <div class="prog-bar"><div class="prog-bar-fill" style="width:${pct}%;background:${s.color}"></div></div>
+      </div>
+      <div style="font-size:16px;font-weight:800;color:${s.color}">${pct}%</div>
+    </div>`;
+  }).join('');
+  container.innerHTML=`<div class="progress-section">
+    <div class="prog-header">Your Progress</div>
+    <div style="display:flex;gap:16px;margin-bottom:20px">
+      <div class="stat-card"><div class="stat-num">${state.xp}</div><div class="stat-label">Total XP</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--orange)">${state.streak}</div><div class="stat-label">Streak</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--green)">${Object.keys(state.completed).length}</div><div class="stat-label">Completed</div></div>
+    </div>
+    ${items}
+  </div>`;
+}
+
+function renderCheatsheet(){
+  const container=document.getElementById('view-container');
+  container.style.height='';
+  container.innerHTML=`<div style="padding:16px">
+    <div style="padding:16px 4px 8px;font-size:18px;font-weight:800">SQL Cheatsheet</div>
+    <div class="cheatsheet-grid">
+      <div class="cs-card"><h4>SELECT</h4><pre>SELECT col1, col2
+FROM table
+WHERE condition
+GROUP BY col
+HAVING agg_condition
+ORDER BY col DESC
+LIMIT n;</pre></div>
+      <div class="cs-card"><h4>Joins</h4><pre>INNER JOIN t2 ON t1.id=t2.id
+LEFT JOIN t2 ON t1.id=t2.id
+RIGHT JOIN t2 ON t1.id=t2.id
+CROSS JOIN t2</pre></div>
+      <div class="cs-card"><h4>Aggregates</h4><pre>COUNT(*) -- all rows
+COUNT(col) -- non-NULLs
+SUM(col)
+AVG(col)
+MIN(col) / MAX(col)</pre></div>
+      <div class="cs-card"><h4>Window Functions</h4><pre>RANK() OVER(PARTITION BY d ORDER BY sal DESC)
+DENSE_RANK() OVER(...)
+ROW_NUMBER() OVER(...)
+LAG(col,1) OVER(ORDER BY date)
+LEAD(col,1) OVER(ORDER BY date)
+SUM(col) OVER(ORDER BY date
+  ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)</pre></div>
+      <div class="cs-card"><h4>CTEs</h4><pre>WITH cte1 AS (
+  SELECT ...
+),
+cte2 AS (
+  SELECT ... FROM cte1
+)
+SELECT * FROM cte2;</pre></div>
+      <div class="cs-card"><h4>Filtering</h4><pre>WHERE col BETWEEN a AND b
+WHERE col IN (1,2,3)
+WHERE col LIKE 'A%'
+WHERE col IS NULL
+WHERE col IS NOT NULL
+WHERE NOT condition</pre></div>
+      <div class="cs-card"><h4>String Functions</h4><pre>UPPER(col) / LOWER(col)
+LENGTH(col)
+SUBSTR(col,1,3)
+REPLACE(col,'a','b')
+TRIM(col)
+col || ' ' || col2</pre></div>
+      <div class="cs-card"><h4>NULL Handling</h4><pre>COALESCE(col, 0)
+NULLIF(col, 0)
+IFNULL(col, 'default')
+CASE WHEN col IS NULL THEN 'N/A' END</pre></div>
+      <div class="cs-card"><h4>CASE Expression</h4><pre>SELECT CASE
+  WHEN salary > 100000 THEN 'Senior'
+  WHEN salary > 70000  THEN 'Mid'
+  ELSE 'Junior'
+END AS level
+FROM employees;</pre></div>
+      <div class="cs-card"><h4>Date Functions</h4><pre>DATE('now')
+STRFTIME('%Y',date_col)
+JULIANDAY(d2)-JULIANDAY(d1)
+date_col BETWEEN '2024-01-01'
+  AND '2024-12-31'</pre></div>
+    </div>
+  </div>`;
+}
+
+function renderAI(){
+  const container=document.getElementById('view-container');
+  container.style.height='calc(100vh - 52px)';
+  container.innerHTML=`<div class="ai-panel">
+    <div class="ai-header">
+      <div class="ai-avatar">🤖</div>
+      <div><div class="ai-name">SQL Tutor AI</div><div class="ai-status">Online</div></div>
+      <button class="btn btn-hint" onclick="clearAIChat()" style="margin-left:auto;padding:5px 12px;font-size:12px">Clear</button>
+    </div>
+    <div class="ai-messages" id="ai-messages"></div>
+    <div class="ai-input-area">
+      <textarea id="ai-input" placeholder="Ask anything: 'Explain GROUP BY', 'Why does my query fail?', 'How to solve Nth highest salary?'" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAIMessage()}"></textarea>
+      <button class="btn-send" onclick="sendAIMessage()"><i class="ti ti-send"></i></button>
+    </div>
+  </div>`;
+  renderAIMessages();
+}
+
+function renderAIMessages(){
+  const el=document.getElementById('ai-messages');
+  if(!el)return;
+  const now=new Date();
+  el.innerHTML=state.aiMessages.map(m=>`
+    <div class="msg ${m.role}">
+      <div class="msg-bubble">${m.text.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>')}</div>
+      <div class="msg-time">${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}</div>
+    </div>
+  `).join('');
+  el.scrollTop=el.scrollHeight;
+}
+
+function clearAIChat(){
+  state.aiMessages=[{role:'ai',text:'Chat cleared! Ask me anything about SQL. 😊'}];
+  renderAIMessages();
+}
+
+async function sendAIMessage(){
+  const inp=document.getElementById('ai-input');
+  const text=inp.value.trim();
+  if(!text)return;
+  inp.value='';
+  state.aiMessages.push({role:'user',text});
+  renderAIMessages();
+  const el=document.getElementById('ai-messages');
+  el.innerHTML+=`<div class="msg ai" id="typing-indicator"><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div></div>`;
+  el.scrollTop=el.scrollHeight;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are an expert SQL tutor for a learning platform. Students learn SQL from beginner to advanced, targeting data engineering interviews and LeetCode SQL problems. Keep answers concise (3-6 sentences for concepts, more for code). Use backticks for SQL. Be encouraging. For LeetCode patterns, always mention the key technique. Students use SQLite.`,
+        messages:state.aiMessages.map(m=>({role:m.role==='ai'?'assistant':'user',content:m.text}))
+      })
+    });
+    const data=await res.json();
+    const reply=data.content.map(b=>b.text||'').join('');
+    document.getElementById('typing-indicator')?.remove();
+    state.aiMessages.push({role:'ai',text:reply});
+    renderAIMessages();
+  }catch(e){
+    document.getElementById('typing-indicator')?.remove();
+    state.aiMessages.push({role:'ai',text:'Sorry, connection issue. Please try again!'});
+    renderAIMessages();
+  }
+}
+
+function openLesson(sectionId,lessonId){
+  const section=CURRICULUM.find(s=>s.id===sectionId);
+  const lesson=section.lessons.find(l=>l.id===lessonId);
+  state.currentSection=sectionId;
+  state.currentLesson=lessonId;
+  state.currentExercise=null;
+  state.currentTab='lesson';
+  buildSidebar();
+  renderLessonView(section,lesson);
+}
+
+function renderLessonView(section,lesson){
+  const container=document.getElementById('view-container');
+  container.style.height='';
+  container.innerHTML=`
+    <div class="nav-tabs">
+      <div class="nav-tab ${state.currentTab==='lesson'?'active':''}" onclick="switchTab('lesson')">📖 Lesson</div>
+      <div class="nav-tab ${state.currentTab==='quiz'?'active':''}" onclick="switchTab('quiz')">🧠 Quiz</div>
+    </div>
+    <div id="lesson-tab-content" style="display:${state.currentTab==='lesson'?'block':'none'}">
+      <div class="panel">
+        ${lesson.content}
+        <div style="margin-top:28px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-check" onclick="markLessonDone('${section.id}','${lesson.id}',${lesson.xp})">
+            <i class="ti ti-check"></i> Mark Complete (+${lesson.xp} XP)
+          </button>
+          <button class="btn btn-ai" onclick="switchTab('quiz')"><i class="ti ti-brain"></i> Take Quiz</button>
+          ${getNextButton(section,lesson)}
+        </div>
+      </div>
+    </div>
+    <div id="quiz-tab-content" style="display:${state.currentTab==='quiz'?'block':'none'}">
+      <div class="panel">${renderQuizHTML(lesson)}</div>
+    </div>
+  `;
+}
+
+function switchTab(tab){
+  state.currentTab=tab;
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>{
+    t.classList.toggle('active',['lesson','quiz'][i]===tab);
+  });
+  document.getElementById('lesson-tab-content').style.display=tab==='lesson'?'block':'none';
+  document.getElementById('quiz-tab-content').style.display=tab==='quiz'?'block':'none';
+}
+
+function renderQuizHTML(lesson){
+  const qState=state.quizAnswered['quiz_'+lesson.id]||{};
+  return lesson.quiz.map((q,qi)=>{
+    const answered=qState[qi]!==undefined;
+    const selected=qState[qi];
+    let opts=q.opts.map((o,oi)=>{
+      let cls='quiz-opt';
+      if(answered){
+        if(oi===q.ans) cls+=' correct';
+        else if(oi===selected&&selected!==q.ans) cls+=' wrong';
+      }else if(oi===selected) cls+=' selected';
+      return `<div class="${cls}" onclick="${answered?'':'selectQuizOpt(\''+lesson.id+'\','+qi+','+oi+')'}">${o}</div>`;
+    }).join('');
+    return `<div style="margin-bottom:28px">
+      <div class="quiz-q">Q${qi+1}. ${q.q}</div>
+      <div class="quiz-options">${opts}</div>
+      ${answered?`<div class="quiz-explain"><strong>✅ Explanation:</strong> ${q.explain}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function selectQuizOpt(lessonId,qi,oi){
+  if(!state.quizAnswered['quiz_'+lessonId]) state.quizAnswered['quiz_'+lessonId]={};
+  state.quizAnswered['quiz_'+lessonId][qi]=oi;
+  const section=CURRICULUM.find(s=>s.lessons.find(l=>l.id===lessonId));
+  const lesson=section.lessons.find(l=>l.id===lessonId);
+  if(oi===lesson.quiz[qi].ans) addXP(20);
+  document.querySelector('#quiz-tab-content .panel').innerHTML=renderQuizHTML(lesson);
+}
+
+function markLessonDone(sectionId,lessonId,xp){
+  if(!state.completed['lesson_'+lessonId]){
+    state.completed['lesson_'+lessonId]=true;
+    addXP(xp);
+  }
+  const section=CURRICULUM.find(s=>s.id===sectionId);
+  const lesson=section.lessons.find(l=>l.id===lessonId);
+  buildSidebar();
+  renderLessonView(section,lesson);
+}
+
+function getNextButton(section,lesson){
+  const lessonIdx=section.lessons.indexOf(lesson);
+  if(lessonIdx<section.lessons.length-1){
+    const next=section.lessons[lessonIdx+1];
+    return `<button class="btn btn-next" onclick="openLesson('${section.id}','${next.id}')"><i class="ti ti-arrow-right"></i> Next Lesson</button>`;
+  }
+  if(section.exercises.length>0){
+    const ex=section.exercises[0];
+    return `<button class="btn btn-next" onclick="openExercise('${section.id}','${ex.id}')"><i class="ti ti-terminal"></i> Practice Exercise</button>`;
+  }
+  return '';
+}
+
+async function openExercise(sectionId,exId){
+  const section=CURRICULUM.find(s=>s.id===sectionId);
+  const ex=section.exercises.find(e=>e.id===exId);
+  state.currentSection=sectionId;
+  state.currentExercise=exId;
+  state.currentLesson=null;
+  buildSidebar();
+  const container=document.getElementById('view-container');
+  container.style.height='calc(100vh - 52px)';
+  container.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;height:300px;flex-direction:column;gap:12px"><div class="spinner"></div><div style="color:var(--t3);font-size:13px">Setting up database...</div></div>`;
+  state.db=await initDB(ex.setup);
+  const schemaPills=ex.schema.split('|').map(s=>`<div class="schema-pill">${s.trim()}</div>`).join('');
+  const diffColor=ex.difficulty==='easy'?'var(--green)':ex.difficulty==='medium'?'var(--yellow)':'var(--red)';
+  container.innerHTML=`
+    <div class="exercise-area">
+      <div class="ex-top">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <div class="ex-title">${ex.title}</div>
+          <span class="difficulty-badge" style="position:static;background:${diffColor}22;color:${diffColor}">${ex.difficulty}</span>
+          <span style="font-size:12px;color:var(--yellow);font-weight:700;margin-left:auto"><i class="ti ti-bolt"></i> +${ex.xp} XP</span>
+        </div>
+        <div class="ex-desc">${ex.desc}</div>
+        <div class="ex-schema">${schemaPills}</div>
+      </div>
+      <div class="editor-area">
+        <div class="editor-pane">
+          <div class="editor-header"><i class="ti ti-terminal"></i> SQL Editor <span>Ctrl+Enter to run</span></div>
+          <textarea id="sql-editor" placeholder="-- Write your SQL here..." spellcheck="false" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();runSQL()}">SELECT </textarea>
+        </div>
+        <div class="results-pane">
+          <div class="results-header"><i class="ti ti-table"></i> Results <span id="result-count"></span></div>
+          <div id="results-area"><div style="color:var(--t3);font-size:13px;padding:20px">Run your query to see results here.</div></div>
+        </div>
+      </div>
+      <div class="ex-bottom">
+        <button class="btn btn-run" onclick="runSQL()"><i class="ti ti-player-play"></i> Run (Ctrl+Enter)</button>
+        <button class="btn btn-check" onclick="checkSolution('${sectionId}','${exId}')"><i class="ti ti-check"></i> Check Answer</button>
+        <button class="btn btn-hint" onclick="showHint('${exId}')"><i class="ti ti-bulb"></i> Hint</button>
+        <button class="btn btn-ai" onclick="askAIAboutExercise('${exId}')"><i class="ti ti-robot"></i> Ask AI</button>
+        <div id="answer-status"></div>
+        <button class="btn btn-next" id="next-btn" disabled onclick="goNextAfterExercise('${sectionId}','${exId}')"><i class="ti ti-arrow-right"></i> Next</button>
+      </div>
+    </div>
+  `;
+  if(state.completed['ex_'+exId]){
+    document.getElementById('next-btn').disabled=false;
+    document.getElementById('answer-status').innerHTML=`<div class="status-badge status-correct"><i class="ti ti-check"></i> Already solved!</div>`;
+  }
+}
+
+function runSQL(){
+  const sql=document.getElementById('sql-editor').value.trim();
+  if(!sql||!state.db)return;
+  const resArea=document.getElementById('results-area');
+  const countEl=document.getElementById('result-count');
+  try{
+    const results=state.db.exec(sql);
+    if(!results||results.length===0){
+      resArea.innerHTML=`<div style="color:var(--green);font-size:13px;padding:16px"><i class="ti ti-check"></i> Query executed successfully (no rows returned)</div>`;
+      countEl.textContent='';
+      return;
+    }
+    const r=results[0];
+    countEl.textContent=`${r.values.length} row${r.values.length!==1?'s':''}`;
+    let table=`<table class="result-table"><thead><tr>${r.columns.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+    r.values.slice(0,200).forEach(row=>{
+      table+=`<tr>${row.map(v=>`<td>${v===null?'<span style="color:var(--t3);font-style:italic">NULL</span>':v}</td>`).join('')}</tr>`;
+    });
+    table+='</tbody></table>';
+    if(r.values.length>200) table+=`<div style="font-size:12px;color:var(--t3);padding:8px">Showing first 200 of ${r.values.length} rows</div>`;
+    resArea.innerHTML=table;
+    return results;
+  }catch(e){
+    resArea.innerHTML=`<div style="color:var(--red);font-size:13px;padding:16px;line-height:1.6"><i class="ti ti-x"></i> <strong>Error:</strong><br>${e.message}</div>`;
+    countEl.textContent='Error';
+  }
+}
+
+async function checkSolution(sectionId,exId){
+  const section=CURRICULUM.find(s=>s.id===sectionId);
+  const ex=section.exercises.find(e=>e.id===exId);
+  const sql=document.getElementById('sql-editor').value.trim();
+  const statusEl=document.getElementById('answer-status');
+  const nextBtn=document.getElementById('next-btn');
+  if(!sql){statusEl.innerHTML=`<div class="status-badge status-wrong">Write a query first</div>`;return;}
+  statusEl.innerHTML=`<div class="status-badge status-running"><i class="ti ti-loader"></i> Checking...</div>`;
+  const checkDb=await initDB(ex.setup);
+  let passed=false;
+  try{
+    const results=checkDb.exec(sql);
+    passed=ex.check(checkDb,results);
+  }catch(e){passed=false;}
+  if(passed){
+    statusEl.innerHTML=`<div class="status-badge status-correct"><i class="ti ti-trophy"></i> Correct! +${ex.xp} XP</div>`;
+    nextBtn.disabled=false;
+    if(!state.completed['ex_'+exId]){
+      state.completed['ex_'+exId]=true;
+      addXP(ex.xp);
+      buildSidebar();
+    }
+  }else{
+    statusEl.innerHTML=`<div class="status-badge status-wrong"><i class="ti ti-x"></i> Not quite — try again or ask AI</div>`;
+  }
+}
+
+function showHint(exId){
+  const allExercises=CURRICULUM.flatMap(s=>s.exercises);
+  const ex=allExercises.find(e=>e.id===exId);
+  const parts=ex.solution.split(' ');
+  const hint=parts.slice(0,Math.min(6,parts.length)).join(' ')+'...';
+  document.getElementById('results-area').innerHTML=`<div style="color:var(--yellow);font-size:13px;padding:16px;line-height:1.6">
+    <strong><i class="ti ti-bulb"></i> Hint:</strong><br>
+    Start with: <code style="font-family:var(--mono)">${hint}</code><br><br>
+    Think about: What clauses do you need? What should GROUP BY contain?
+  </div>`;
+}
+
+function askAIAboutExercise(exId){
+  const allExercises=CURRICULUM.flatMap(s=>s.exercises);
+  const ex=allExercises.find(e=>e.id===exId);
+  const sql=document.getElementById('sql-editor').value.trim();
+  const question=sql
+    ?`I'm working on this SQL exercise: "${ex.desc}"\n\nMy current query:\n\`${sql}\`\n\nCan you help me figure out what's wrong or how to improve it?`
+    :`Give me guidance on how to approach this SQL exercise without giving the answer: "${ex.desc}"\n\nSchema: ${ex.schema}`;
+  state.aiMessages.push({role:'user',text:question});
+  showView('ai');
+  setTimeout(()=>sendAIMessageDirect(question),200);
+}
+
+async function sendAIMessageDirect(text){
+  const el=document.getElementById('ai-messages');
+  if(!el)return;
+  el.innerHTML+=`<div class="msg ai" id="typing-indicator"><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div></div>`;
+  el.scrollTop=el.scrollHeight;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:'You are an expert SQL tutor. Guide students without giving complete answers. Use backticks for SQL. Be concise and encouraging.',
+        messages:[{role:'user',content:text}]
+      })
+    });
+    const data=await res.json();
+    const reply=data.content.map(b=>b.text||'').join('');
+    document.getElementById('typing-indicator')?.remove();
+    state.aiMessages.push({role:'ai',text:reply});
+    renderAIMessages();
+  }catch(e){
+    document.getElementById('typing-indicator')?.remove();
+    state.aiMessages.push({role:'ai',text:'Connection error. Try again!'});
+    renderAIMessages();
+  }
+}
+
+function goNextAfterExercise(sectionId,exId){
+  const section=CURRICULUM.find(s=>s.id===sectionId);
+  const exIdx=section.exercises.findIndex(e=>e.id===exId);
+  if(exIdx<section.exercises.length-1){
+    openExercise(sectionId,section.exercises[exIdx+1].id);
+  }else{
+    const secIdx=CURRICULUM.indexOf(section);
+    if(secIdx<CURRICULUM.length-1){
+      const nextSec=CURRICULUM[secIdx+1];
+      openLesson(nextSec.id,nextSec.lessons[0].id);
+    }else{
+      showView('progress');
+    }
+  }
+}
+
+// INIT
+buildSidebar();
+renderHome();
+updateOverallProgress();
+</script>
+</body>
+</html>
